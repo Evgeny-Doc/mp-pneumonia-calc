@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Прогноз микоплазменной внебольничной пневмонии у детей</title>
+<style>
+:root{
+  --bg:#F4F6F8;
+  --surface:#FFFFFF;
+  --surface-2:#FAFBFC;
+  --surface-3:#F1F4F7;
+  --border:#E3E8ED;
+  --border-2:#D2DAE2;
+  --text:#17212E;
+  --text-2:#56677A;
+  --text-3:#8695A5;
+
+  --primary:#0E7490;
+  --primary-d:#0A5A70;
+  --primary-s:#E8F3F6;
+  --primary-b:#B9DDE5;
+
+  --danger:#B42318;
+  --danger-s:#FDECEA;
+  --danger-b:#F3C6C1;
+
+  --success:#067647;
+  --success-s:#E8F6EF;
+  --success-b:#BFE3D2;
+
+  --warn:#B54708;
+  --warn-s:#FDF4E8;
+  --warn-b:#F2D6AE;
+
+  --info:#1D4ED8;
+  --info-s:#EAEFFE;
+  --info-b:#C3D0F7;
+
+  --header:60px;
+  --r:12px;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --sh:0 1px 2px rgba(23,33,46,.05), 0 4px 14px rgba(23,33,46,.05);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header) + 16px)}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
+}
+*{scrollbar-width:thin;scrollbar-color:var(--border-2) var(--surface-3)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--surface-3)}
+::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:8px;border:2px solid var(--surface-3)}
+::-webkit-scrollbar-thumb:hover{background:var(--primary)}
+
+/* ---------- шапка ---------- */
+header{
+  position:fixed;top:0;left:0;right:0;height:var(--header);z-index:50;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;padding:0 20px;
+}
+.logo{width:32px;height:32px;flex:none;border-radius:8px;background:var(--primary-s);
+  display:grid;place-items:center;border:1px solid var(--primary-b)}
+.htitle{min-width:0}
+.htitle b{display:block;font-size:14.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htitle span{display:block;font-size:11.5px;color:var(--text-3);white-space:nowrap}
+.grow{flex:1}
+.hbtn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;
+  border:1px solid var(--border-2);background:var(--surface);color:var(--text-2);
+  border-radius:8px;font:600 12.5px/1 var(--sans);cursor:pointer;transition:.15s;white-space:nowrap}
+.hbtn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-s)}
+.hbtn:active{transform:translateY(1px)}
+
+/* ---------- каркас ---------- */
+main{max-width:1180px;margin:0 auto;padding:calc(var(--header) + 22px) 20px 60px}
+.grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:18px}
+.card:last-child{margin-bottom:0}
+.chead{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.chead h2{margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.chead .n{width:20px;height:20px;flex:none;border-radius:5px;background:var(--primary);color:#fff;
+  display:grid;place-items:center;font:700 11px/1 var(--mono)}
+.chead .aux{margin-left:auto;font-size:11.5px;color:var(--text-3);font-family:var(--mono)}
+.cbody{padding:18px}
+
+/* ---------- поля ---------- */
+.f{padding:14px 0;border-bottom:1px dashed var(--border)}
+.f:first-child{padding-top:0}
+.f:last-child{border-bottom:none;padding-bottom:0}
+.frow{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.flabel{flex:1;min-width:0}
+.flabel b{display:block;font-size:13.5px;font-weight:600}
+.flabel small{display:block;font-size:11.5px;color:var(--text-3);margin-top:1px}
+.finput{display:flex;align-items:center;gap:6px;flex:none}
+input[type=text]{width:82px;padding:7px 9px;text-align:right;border:1px solid var(--border-2);border-radius:7px;
+  font:700 15px/1.2 var(--mono);font-variant-numeric:tabular-nums;color:var(--text);background:var(--surface-2);transition:.15s}
+input[type=text]:focus{outline:none;border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(14,116,144,.13)}
+.unit{font:500 11.5px/1 var(--sans);color:var(--text-3);min-width:38px}
+.f.bad input[type=text]{border-color:var(--danger);background:var(--danger-s)}
+.f.bad .err{display:block}
+.err{display:none;margin-top:7px;font-size:11.5px;color:var(--danger);font-weight:600}
+.sl{position:relative;height:20px;display:flex;align-items:center}
+.track{position:absolute;left:0;right:0;height:5px;border-radius:99px;background:var(--surface-3);border:1px solid var(--border);pointer-events:none;overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;background:var(--primary);border-radius:99px;transition:width .08s linear}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;margin:0;cursor:pointer;position:relative;z-index:2}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:#fff;border:2px solid var(--primary);box-shadow:0 1px 4px rgba(23,33,46,.22);transition:.14s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.14)}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(14,116,144,.18)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--primary);box-shadow:0 1px 4px rgba(23,33,46,.22);cursor:pointer}
+input[type=range]::-moz-range-track{background:transparent}
+.mark{position:absolute;top:2px;width:2px;height:16px;background:var(--warn);border-radius:2px;z-index:1;pointer-events:none}
+.ends{display:flex;justify-content:space-between;font:500 10.5px/1 var(--mono);color:var(--text-3);margin-top:5px}
+.ends .mid{color:var(--warn);font-weight:700}
+.pdwstat{display:inline-flex;align-items:center;gap:6px;margin-top:9px;padding:4px 9px;border-radius:6px;
+  font:700 11.5px/1 var(--mono);border:1px solid}
+.pdwstat.on{background:var(--danger-s);border-color:var(--danger-b);color:var(--danger)}
+.pdwstat.off{background:var(--success-s);border-color:var(--success-b);color:var(--success)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.subf .frow{margin-bottom:7px}
+.subf .flabel b{font-size:12.5px;font-weight:600;color:var(--text-2)}
+.subf input[type=text]{width:62px;font-size:14px}
+.agemsg{margin-top:9px;font:600 11.5px/1 var(--mono);color:var(--text-2)}
+.agemsg b{color:var(--primary)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{padding:10px 8px;border:1px solid var(--border-2);background:var(--surface-2);border-radius:8px;
+  font:600 13px/1.3 var(--sans);color:var(--text-2);cursor:pointer;transition:.15s}
+.seg button small{display:block;font:500 10.5px/1 var(--mono);color:var(--text-3);margin-top:4px}
+.seg button:hover{border-color:var(--primary);color:var(--primary)}
+.seg button[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:#fff}
+.seg button[aria-pressed=true] small{color:rgba(255,255,255,.78)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.chip{padding:6px 11px;border:1px solid var(--border-2);background:var(--surface-2);border-radius:99px;
+  font:600 11.5px/1 var(--sans);color:var(--text-2);cursor:pointer;transition:.15s;white-space:nowrap}
+.chip:hover{border-color:var(--primary);color:var(--primary)}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.reset{width:100%;margin-top:16px;padding:10px;border:1px solid var(--border-2);background:var(--surface-2);
+  border-radius:8px;font:600 13px/1 var(--sans);color:var(--text-2);cursor:pointer;transition:.15s}
+.reset:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-s)}
+
+/* ---------- ошибки ---------- */
+.errbox{display:none;margin-bottom:18px;padding:13px 16px;border:1px solid var(--danger-b);background:var(--danger-s);border-radius:var(--r)}
+.errbox.show{display:block}
+.errbox b{display:block;font-size:12.5px;color:var(--danger);margin-bottom:6px}
+.errbox ul{margin:0;padding-left:18px;font-size:12.5px;color:var(--text-2)}
+
+/* ---------- результат: верх ---------- */
+.res{border-top:3px solid var(--border)}
+.res.pos{border-top-color:var(--danger)}
+.res.neg{border-top-color:var(--success)}
+.rmain{padding:20px 18px 16px}
+.rtop{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.pval{flex:none}
+.pval b{display:block;font:800 46px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.res.pos .pval b{color:var(--danger)}
+.res.neg .pval b{color:var(--success)}
+.pval span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);margin-top:6px;font-weight:700}
+.rverd{flex:1;min-width:210px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;
+  font:700 12px/1 var(--sans);margin-bottom:9px;border:1px solid}
+.pill.pos{background:var(--danger-s);border-color:var(--danger-b);color:var(--danger)}
+.pill.neg{background:var(--success-s);border-color:var(--success-b);color:var(--success)}
+.rverd p{margin:0;font-size:13px;color:var(--text-2);line-height:1.55}
+.scale{margin-top:20px}
+.bar{position:relative;height:26px;border-radius:7px;background:var(--surface-3);border:1px solid var(--border);overflow:hidden}
+.barfill{position:absolute;left:0;top:0;bottom:0;transition:width .35s cubic-bezier(.22,1,.36,1)}
+.res.pos .barfill{background:linear-gradient(90deg,#E9A9A2,var(--danger))}
+.res.neg .barfill{background:linear-gradient(90deg,#A8D9C2,var(--success))}
+.cut{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--warn);z-index:3;transition:left .35s cubic-bezier(.22,1,.36,1)}
+.cutlab{position:absolute;top:-20px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 10.5px/1 var(--mono);color:var(--warn)}
+.barlab{display:flex;justify-content:space-between;font:500 10.5px/1 var(--mono);color:var(--text-3);margin-top:7px}
+.cutnote{margin-top:12px;font-size:12px;color:var(--text-2);font-family:var(--mono)}
+.cutnote b{color:var(--text)}
+
+/* ---------- главная интерпретация ---------- */
+.interp{margin:0 18px 18px;border-radius:10px;border:1px solid;overflow:hidden}
+.interp.pos{border-color:var(--danger-b);background:var(--danger-s)}
+.interp.neg{border-color:var(--success-b);background:var(--success-s)}
+.ihead{padding:11px 16px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;border-bottom:1px solid}
+.interp.pos .ihead{background:#F9DCD8;border-color:var(--danger-b)}
+.interp.neg .ihead{background:#D8EFE3;border-color:var(--success-b)}
+.ihead b{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.interp.pos .ihead b{color:var(--danger)}
+.interp.neg .ihead b{color:var(--success)}
+.ihead .tagm{margin-left:auto;font:700 11px/1 var(--mono);padding:4px 8px;border-radius:5px;background:rgba(255,255,255,.8)}
+.interp.pos .ihead .tagm{color:var(--danger)}
+.interp.neg .ihead .tagm{color:var(--success)}
+.ibody{padding:16px;display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.inum{flex:none;min-width:132px}
+.inum b{display:block;font:800 40px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.interp.pos .inum b{color:var(--danger)}
+.interp.neg .inum b{color:var(--success)}
+.inum span{display:block;font-size:11.5px;font-weight:700;margin-top:6px;line-height:1.35}
+.interp.pos .inum span{color:var(--danger)}
+.interp.neg .inum span{color:var(--success)}
+.inum em{display:block;font-style:normal;font-size:10.5px;color:var(--text-2);margin-top:3px}
+.itext{flex:1;min-width:230px}
+.itext p{margin:0 0 10px;font-size:13.5px;line-height:1.6;color:var(--text)}
+.itext strong{font-weight:800}
+.iaction{font-size:12.5px;color:var(--text-2);border-top:1px dashed rgba(23,33,46,.16);padding-top:10px;line-height:1.55}
+.iaction b{color:var(--text)}
+.array{flex:none}
+.arrtitle{font:700 10px/1 var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);margin-bottom:8px}
+.arrgrid{display:grid;grid-template-columns:repeat(10,11px);gap:3px}
+.cell{width:11px;height:11px;border-radius:2.5px;background:#fff;border:1px solid rgba(23,33,46,.14)}
+.interp.pos .cell.hit{background:var(--danger);border-color:var(--danger)}
+.interp.neg .cell.hit{background:var(--success);border-color:var(--success)}
+.cell.miss{background:repeating-linear-gradient(45deg,#fff 0 2px,#E7D2CF 2px 4px)}
+.interp.neg .cell.miss{background:repeating-linear-gradient(45deg,#fff 0 2px,#CFE3D8 2px 4px)}
+.arrlegend{margin-top:9px;font:600 10.5px/1.5 var(--sans);color:var(--text-2);max-width:132px}
+.arrlegend div{display:flex;gap:5px;align-items:flex-start;margin-bottom:3px}
+.arrlegend i{flex:none;width:9px;height:9px;border-radius:2px;margin-top:3px;border:1px solid rgba(23,33,46,.14)}
+.arrlegend .l1 i{background:var(--danger)}
+.interp.neg .arrlegend .l1 i{background:var(--success)}
+.arrlegend .l2 i{background:repeating-linear-gradient(45deg,#fff 0 2px,#E7D2CF 2px 4px)}
+.interp.neg .arrlegend .l2 i{background:repeating-linear-gradient(45deg,#fff 0 2px,#CFE3D8 2px 4px)}
+
+/* ---------- цепочка вероятностей ---------- */
+.chain{margin:0 18px 18px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);padding:13px 16px}
+.chain h4{margin:0 0 11px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);font-weight:700}
+.chainrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cnode{flex:1;min-width:104px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 11px;text-align:center}
+.cnode .k{font-size:10.5px;color:var(--text-3);font-weight:600}
+.cnode .v{font:800 21px/1.1 var(--mono);font-variant-numeric:tabular-nums;margin-top:4px}
+.cnode.pre .v{color:var(--text-2)}
+.cnode.lr{background:var(--warn-s);border-color:var(--warn-b)}
+.cnode.lr .v{color:var(--warn);font-size:17px}
+.cnode.post .v{color:var(--danger)}
+.chain.neg .cnode.post .v{color:var(--success)}
+.carrow{flex:none;color:var(--text-3);font-size:16px}
+.chainnote{margin-top:10px;font-size:12px;color:var(--text-2);line-height:1.5}
+.chainnote b{color:var(--text)}
+
+/* ---------- 4 главные метрики ---------- */
+.mwrap{padding:0 18px 18px}
+.mtitle{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);font-weight:700;margin-bottom:11px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+.mcard{border:1px solid;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .2s}
+/* Заголовок: две строки в потоке — бейдж НЕ может перекрыть название */
+.mcard .top{padding:10px 13px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;border-bottom:1px solid}
+.mcard .toprow{display:flex;align-items:center;gap:8px;width:100%;flex-wrap:wrap}
+.mcard .abbr{flex:none;font:800 12px/1 var(--mono);padding:4px 7px;border-radius:5px;color:#fff}
+.mcard .nm{flex:1;min-width:120px;font-size:11.5px;font-weight:700;line-height:1.3}
+.mcard .flag{flex:none;font:800 9.5px/1 var(--sans);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 8px;border-radius:99px;white-space:nowrap}
+.mcard .flag.on{color:#fff}
+.mcard .flag.off{background:transparent;border:1px dashed currentColor;opacity:.72}
+.mcard .body{padding:12px 13px 13px;background:var(--surface);flex:1;display:flex;flex-direction:column}
+.mcard .big{font:800 32px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.mcard .minibar{height:6px;border-radius:99px;background:var(--surface-3);border:1px solid var(--border);overflow:hidden;margin-top:9px}
+.mcard .minibar span{display:block;height:100%;border-radius:99px;transition:width .35s cubic-bezier(.22,1,.36,1)}
+.mcard .say{margin-top:10px;font-size:12.5px;line-height:1.55;color:var(--text)}
+.mcard .say b{font-weight:800}
+.mcard .flow{display:flex;align-items:center;gap:7px;margin-top:10px;flex-wrap:wrap}
+.mcard .flow .fp{font:700 12.5px/1 var(--mono);padding:5px 8px;border-radius:6px;background:var(--surface-3);border:1px solid var(--border);color:var(--text-2)}
+.mcard .flow .fa{font-size:13px;color:var(--text-3)}
+.mcard .flow .fp.to{color:#fff;border-color:transparent}
+.mcard .sub{margin-top:auto;padding-top:10px;font-size:11px;color:var(--text-3);line-height:1.45}
+
+.m-pppv{border-color:var(--primary-b)}
+.m-pppv .top{background:var(--primary-s);border-color:var(--primary-b)}
+.m-pppv .abbr,.m-pppv .flag.on,.m-pppv .minibar span,.m-pppv .flow .fp.to{background:var(--primary)}
+.m-pppv .nm,.m-pppv .flag.off{color:var(--primary-d)}
+.m-pppv .big{color:var(--primary)}
+
+.m-npv{border-color:var(--success-b)}
+.m-npv .top{background:var(--success-s);border-color:var(--success-b)}
+.m-npv .abbr,.m-npv .flag.on,.m-npv .minibar span,.m-npv .flow .fp.to{background:var(--success)}
+.m-npv .nm,.m-npv .flag.off{color:var(--success)}
+.m-npv .big{color:var(--success)}
+
+.m-lrp{border-color:var(--warn-b)}
+.m-lrp .top{background:var(--warn-s);border-color:var(--warn-b)}
+.m-lrp .abbr,.m-lrp .flag.on,.m-lrp .flow .fp.to{background:var(--warn)}
+.m-lrp .nm,.m-lrp .flag.off{color:var(--warn)}
+.m-lrp .big{color:var(--warn)}
+
+.m-lrn{border-color:var(--info-b)}
+.m-lrn .top{background:var(--info-s);border-color:var(--info-b)}
+.m-lrn .abbr,.m-lrn .flag.on,.m-lrn .flow .fp.to{background:var(--info)}
+.m-lrn .nm,.m-lrn .flag.off{color:var(--info)}
+.m-lrn .big{color:var(--info)}
+
+.mcard.active{box-shadow:0 0 0 2px rgba(23,33,46,.05),0 6px 18px rgba(23,33,46,.09)}
+
+/* ---------- Se / Sp ---------- */
+.sensrow{display:flex;gap:14px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--border);background:var(--surface-2);align-items:center}
+.sens{display:flex;align-items:baseline;gap:7px;font-size:12px;color:var(--text-2)}
+.sens b{font:700 15px/1 var(--mono);color:var(--text)}
+.sensnote{flex:1;min-width:190px;font-size:11px;color:var(--text-3);line-height:1.45}
+
+/* ---------- введённые данные ---------- */
+.entered{border-top:1px solid var(--border);padding:12px 18px;background:var(--surface-2)}
+.entered h3{margin:0 0 9px;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);font-weight:700}
+.estrip{display:flex;gap:7px;flex-wrap:wrap}
+.echip{display:inline-flex;align-items:baseline;gap:5px;padding:5px 9px;border:1px solid var(--border);
+  border-radius:7px;background:var(--surface);font-size:11.5px;color:var(--text-3)}
+.echip b{font:700 12.5px/1 var(--mono);color:var(--text-2)}
+.echip.hl{border-color:var(--primary-b);background:var(--primary-s);color:var(--primary-d)}
+.echip.hl b{color:var(--primary-d)}
+.mnote{padding:11px 18px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text-3);line-height:1.5}
+
+/* ---------- модель и формулы ---------- */
+details{border:1px solid var(--border);border-radius:var(--r);background:var(--surface);margin-bottom:18px;box-shadow:var(--sh)}
+summary{padding:13px 18px;cursor:pointer;font:600 13px/1 var(--sans);color:var(--text-2);list-style:none;display:flex;align-items:center;gap:9px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:6px;height:6px;border-right:2px solid var(--text-3);border-bottom:2px solid var(--text-3);
+  transform:rotate(-45deg);transition:.2s;flex:none;margin-left:2px}
+details[open] summary::before{transform:rotate(45deg)}
+summary:hover{color:var(--primary)}
+.dbody{padding:15px 18px 18px;border-top:1px solid var(--border)}
+.formula{font:600 12.5px/1.9 var(--mono);background:var(--surface-2);border:1px solid var(--border);
+  border-radius:8px;padding:12px 14px;color:var(--primary-d);overflow-x:auto;margin-bottom:13px}
+.dbody p{margin:0 0 9px;font-size:12.5px;color:var(--text-2);line-height:1.6}
+.dbody p:last-child{margin-bottom:0}
+.dbody b{color:var(--text)}
+
+/* ---------- дисклеймер ---------- */
+.disc{border:1px solid var(--warn);border-left-width:3px;background:var(--warn-s);border-radius:var(--r);padding:15px 18px}
+.disc b{display:block;color:var(--warn);font-size:12.5px;margin-bottom:6px}
+.disc p{margin:0;font-size:12.5px;color:var(--text-2);line-height:1.6}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:var(--text);color:#fff;padding:10px 18px;border-radius:9px;font:600 12.5px/1 var(--sans);
+  z-index:90;transition:.25s;box-shadow:0 8px 24px rgba(23,33,46,.25);max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@keyframes tick{0%{box-shadow:0 0 0 0 rgba(14,116,144,.22)}100%{box-shadow:0 0 0 12px rgba(14,116,144,0)}}
+.res.tick{animation:tick .45s ease-out}
+
+@media (max-width:980px){
+  .grid{grid-template-columns:1fr}
+  main{padding:calc(var(--header) + 16px) 14px 50px}
+  header{padding:0 14px;gap:8px}
+  .htitle span{display:none}
+  .hbtn .t{display:none}
+  .hbtn{padding:0 10px}
+  .pval b{font-size:40px}
+}
+@media (max-width:620px){
+  .mgrid{grid-template-columns:1fr}
+  .ibody{gap:14px}
+  .array{order:3}
+  .cnode{min-width:88px}
+  .cnode .v{font-size:18px}
+  .carrow{display:none}
+}
+@media (max-width:420px){
+  .pair{grid-template-columns:1fr;gap:12px}
+  .inum b{font-size:34px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms !important;animation-duration:.01ms !important}}
+@media print{
+  header,.reset,.chips,.sl,.ends,.toast,summary::before{display:none !important}
+  body{background:#fff}
+  main{padding:0;max-width:none}
+  .card,details,.disc,.mcard{box-shadow:none;break-inside:avoid}
+  .grid{grid-template-columns:1fr}
+  details{display:none}
+  input[type=text]{border:none;background:none;text-align:left;padding:0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" aria-hidden="true">
+    <svg width="19" height="19" viewBox="0 0 20 20">
+      <circle cx="6" cy="7" r="3.1" fill="#0E7490"/>
+      <circle cx="13.6" cy="6.2" r="1.9" fill="#0E7490" opacity=".55"/>
+      <circle cx="12.4" cy="13.4" r="4" fill="#0E7490" opacity=".8"/>
+      <circle cx="4.6" cy="14.4" r="1.4" fill="#0E7490" opacity=".45"/>
+    </svg>
+  </div>
+  <div class="htitle">
+    <b>Прогноз микоплазменной ВП у детей</b>
+    <span>Логистическая модель · AUC 0,969 (95% ДИ 0,936–1,000)</span>
+  </div>
+  <div class="grow"></div>
+  <button class="hbtn" id="copyBtn" type="button">⧉ <span class="t">Копировать</span></button>
+  <button class="hbtn" id="printBtn" type="button">⎙ <span class="t">Печать</span></button>
+</header>
+
+<main>
+  <div class="errbox" id="errBox" role="alert">
+    <b>Проверьте введённые данные</b>
+    <ul id="errList"></ul>
+  </div>
+
+  <div class="grid">
+    <!-- ================= ВВОД ================= -->
+    <div>
+      <section class="card">
+        <div class="chead"><span class="n">1</span><h2>Данные пациента при поступлении</h2></div>
+        <div class="cbody">
+          <div class="f" id="f-age">
+            <div class="frow" style="margin-bottom:12px">
+              <div class="flabel"><b>Возраст</b><small>полных лет и месяцев</small></div>
+            </div>
+            <div class="pair">
+              <div class="subf">
+                <div class="frow"><div class="flabel"><b>Лет</b></div>
+                  <div class="finput"><input type="text" id="years" inputmode="numeric" value="6" aria-label="Полных лет"></div></div>
+                <div class="sl"><div class="track"><div class="fill" id="fill-years"></div></div>
+                  <input type="range" id="r-years" min="0" max="17" step="1" value="6" aria-label="Возраст, лет"></div>
+                <div class="ends"><span>0</span><span>17</span></div>
+              </div>
+              <div class="subf">
+                <div class="frow"><div class="flabel"><b>Месяцев</b></div>
+                  <div class="finput"><input type="text" id="months" inputmode="numeric" value="6" aria-label="Месяцев"></div></div>
+                <div class="sl"><div class="track"><div class="fill" id="fill-months"></div></div>
+                  <input type="range" id="r-months" min="0" max="11" step="1" value="6" aria-label="Возраст, месяцев"></div>
+                <div class="ends"><span>0</span><span>11</span></div>
+              </div>
+            </div>
+            <div class="agemsg">Точный возраст для расчёта: <b id="ageOut">6,50 лет</b></div>
+            <div class="err" id="e-age"></div>
+          </div>
+
+          <div class="f" id="f-day">
+            <div class="frow">
+              <div class="flabel"><b>День болезни</b><small>на момент осмотра</small></div>
+              <div class="finput"><input type="text" id="day" inputmode="decimal" value="4"><span class="unit">сут</span></div>
+            </div>
+            <div class="sl"><div class="track"><div class="fill" id="fill-day"></div></div>
+              <input type="range" id="r-day" min="1" max="21" step="1" value="4" aria-label="День болезни"></div>
+            <div class="ends"><span>1</span><span>21 сут</span></div>
+            <div class="err" id="e-day"></div>
+          </div>
+
+          <div class="f" id="f-plt">
+            <div class="frow">
+              <div class="flabel"><b>Тромбоциты (PLT)</b><small>количество в общем анализе крови</small></div>
+              <div class="finput"><input type="text" id="plt" inputmode="decimal" value="210"><span class="unit">×10⁹/л</span></div>
+            </div>
+            <div class="sl"><div class="track"><div class="fill" id="fill-plt"></div></div>
+              <input type="range" id="r-plt" min="50" max="800" step="1" value="210" aria-label="Тромбоциты"></div>
+            <div class="ends"><span>50</span><span>800 ×10⁹/л</span></div>
+            <div class="err" id="e-plt"></div>
+          </div>
+
+          <div class="f" id="f-pdw">
+            <div class="frow">
+              <div class="flabel"><b>PDW</b><small>ширина распределения тромбоцитов по объёму</small></div>
+              <div class="finput"><input type="text" id="pdw" inputmode="decimal" value="15,4"><span class="unit">фл</span></div>
+            </div>
+            <div class="sl"><div class="track"><div class="fill" id="fill-pdw"></div></div>
+              <div class="mark" id="mark-pdw"></div>
+              <input type="range" id="r-pdw" min="10" max="22" step="0.1" value="15.4" aria-label="PDW"></div>
+            <div class="ends"><span>10 фл</span><span class="mid">порог 15,1</span><span>22 фл</span></div>
+            <div class="pdwstat on" id="pdwStat">PDW 15,40 фл · порог пройден · X₁ = 1</div>
+            <div class="err" id="e-pdw"></div>
+          </div>
+
+          <div class="f">
+            <div class="frow"><div class="flabel"><b>Локальные хрипы в лёгких</b><small>при аускультации</small></div></div>
+            <div class="seg" role="group" aria-label="Локальные хрипы">
+              <button type="button" data-rales="0" aria-pressed="false">Отсутствуют<small>X₃ = 0</small></button>
+              <button type="button" data-rales="1" aria-pressed="true">Выслушиваются<small>X₃ = 1</small></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="chead"><span class="n">2</span><h2>Эпидемиологический контекст</h2></div>
+        <div class="cbody">
+          <div class="f" id="f-prev" style="padding:0;border:none">
+            <div class="frow">
+              <div class="flabel"><b>Претестовая вероятность (Prev)</b><small>ожидаемая доля микоплазменной ВП в потоке больных</small></div>
+              <div class="finput"><input type="text" id="prev" inputmode="decimal" value="25,5"><span class="unit">%</span></div>
+            </div>
+            <div class="sl"><div class="track"><div class="fill" id="fill-prev"></div></div>
+              <div class="mark" id="mark-prev"></div>
+              <input type="range" id="r-prev" min="0.1" max="99.9" step="0.1" value="25.5" aria-label="Претестовая вероятность"></div>
+            <div class="ends"><span>0,1%</span><span class="mid">база 25,5%</span><span>99,9%</span></div>
+            <div class="chips">
+              <button class="chip" type="button" data-prev="5">Межэпидемический · 5%</button>
+              <button class="chip on" type="button" data-prev="25.5">Базовая когорта · 25,5%</button>
+              <button class="chip" type="button" data-prev="40">Эпидемический подъём · 40%</button>
+            </div>
+            <div class="err" id="e-prev"></div>
+          </div>
+          <button class="reset" type="button" id="resetBtn">Сбросить к исходным значениям</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= РЕЗУЛЬТАТ ================= -->
+    <div>
+      <section class="card res neg" id="res" aria-live="polite">
+        <div class="chead"><span class="n">3</span><h2>Результат</h2><span class="aux" id="prevTag">Prev 25,5%</span></div>
+
+        <div class="rmain">
+          <div class="rtop">
+            <div class="pval"><b id="pBig">—</b><span>Вероятность M. pneumoniae</span></div>
+            <div class="rverd">
+              <span class="pill neg" id="pill">Ниже порога</span>
+              <p id="verdict">Заполните данные пациента — расчёт выполняется автоматически.</p>
+            </div>
+          </div>
+          <div class="scale">
+            <div class="bar">
+              <div class="barfill" id="barFill" style="width:0%"></div>
+              <div class="cut" id="barCut" style="left:23.1%"><span class="cutlab" id="cutLab">порог 23,1%</span></div>
+            </div>
+            <div class="barlab"><span>0%</span><span>50%</span><span>100%</span></div>
+            <div class="cutnote" id="cutNote"></div>
+          </div>
+        </div>
+
+        <div class="interp neg" id="interp">
+          <div class="ihead">
+            <b id="iHead">Что означает этот результат</b>
+            <span class="tagm" id="iTag">NPV</span>
+          </div>
+          <div class="ibody">
+            <div class="inum">
+              <b id="iBig">—</b>
+              <span id="iName">Прогностическая ценность</span>
+              <em id="iAbbr">NPV</em>
+            </div>
+            <div class="itext">
+              <p id="iSay">—</p>
+              <div class="iaction" id="iAction"></div>
+            </div>
+            <div class="array">
+              <div class="arrtitle">На 100 пациентов</div>
+              <div class="arrgrid" id="arrGrid"></div>
+              <div class="arrlegend">
+                <div class="l1"><i></i><span id="legA">—</span></div>
+                <div class="l2"><i></i><span id="legB">—</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chain" id="chain">
+          <h4>Как результат меняет вероятность у этого пациента</h4>
+          <div class="chainrow">
+            <div class="cnode pre"><div class="k">До теста (Prev)</div><div class="v" id="cPre">—</div></div>
+            <div class="carrow">→</div>
+            <div class="cnode lr"><div class="k" id="cLrK">Отношение правдоподобия</div><div class="v" id="cLr">—</div></div>
+            <div class="carrow">→</div>
+            <div class="cnode post"><div class="k">После теста</div><div class="v" id="cPost">—</div></div>
+          </div>
+          <div class="chainnote" id="cNote"></div>
+        </div>
+
+        <div class="mwrap">
+          <div class="mtitle">Показатели, определяющие тактику — с расшифровкой чисел</div>
+          <div class="mgrid" id="mGrid"></div>
+        </div>
+
+        <div class="sensrow">
+          <div class="sens">Чувствительность <b>92,7%</b></div>
+          <div class="sens">Специфичность <b>95,0%</b></div>
+          <div class="sensnote">Фиксированные свойства модели при пороге P_cut. Не зависят от претестовой вероятности; PPV и NPV — зависят.</div>
+        </div>
+
+        <div class="entered">
+          <h3>Введённые данные</h3>
+          <div class="estrip" id="eStrip"></div>
+        </div>
+
+        <div class="mnote">PPV и NPV — характеристики бинарного правила (P_ind ≥ P_cut) в потоке с указанной долей микоплазменной ВП. Персональная оценка пациента — P_ind в верхней части карточки.</div>
+      </section>
+
+      <details>
+        <summary>Модель и формулы</summary>
+        <div class="dbody">
+          <div class="formula">
+            z = −19,82 + 6,23·X₁ + 2,05·X₂ − 2,06·X₃<br>
+            P = 1 / (1 + e<sup>−z</sup>)
+          </div>
+          <p><b>X₁</b> — PDW ≥ 15,1 фл (1) или &lt; 15,1 фл (0). <b>X₂</b> — ln(возраст в годах × день болезни × PLT в ×10⁹/л). <b>X₃</b> — наличие локальных хрипов (1) или отсутствие (0).</p>
+          <p><b>Пересчёт под претестовую вероятность:</b> c = ln[0,342282 × (1 − Prev) / Prev]; B₀<sub>new</sub> = −19,82 − c; P_cut_new = 1 / (1 + e<sup>1,202673 + c</sup>). При Prev = 25,5% порог равен 0,231; при Prev = 5% — 0,044.</p>
+          <p><b>Показатели точности:</b> точка отсечения по индексу Юдена (0,877); чувствительность 92,7% (95% ДИ 84,7–100,0%), специфичность 95,0% (95% ДИ 91,1–98,9%), LR+ 18,5, LR− 0,077. Оптимизм-скорректированный AUC 0,966.</p>
+        </div>
+      </details>
+
+      <div class="disc">
+        <b>Только для исследовательского использования</b>
+        <p>Калькулятор создан по результатам одноцентрового исследования у госпитализированных детей и носит информационно-справочный характер. До завершения внешней валидации решение о назначении этиотропной терапии (макролидов) принимается врачом с учётом полной клинической картины, данных микробиологического подтверждения и действующих клинических рекомендаций.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+(function(){
+
+var M={b0:-19.82,b1:6.23,b2:2.05,b3:-2.06,pdwCut:15.1,pCutBase:0.231,prevBase:0.255,se:0.927,sp:0.950};
+var ODDS_BASE=M.prevBase/(1-M.prevBase);
+var NEG_LOGIT_CUT=-Math.log(M.pCutBase/(1-M.pCutBase));
+var LR_P=M.se/(1-M.sp);
+var LR_N=(1-M.se)/M.sp;
+var DEF={years:6,months:6,day:4,plt:210,pdw:15.4,rales:1,prevPct:25.5};
+
+function $(id){return document.getElementById(id);}
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+function num(v,d){return isFinite(v)?v.toFixed(d).replace('.',','):'—';}
+function pct(p,d){
+  if(!isFinite(p))return '—';
+  var v=p*100;
+  if(v>0&&v<0.01)return '<0,01%';
+  if(v>99.99)return '>99,99%';
+  return num(v,d===undefined?1:d)+'%';
+}
+function parseNum(raw){
+  var s=String(raw==null?'':raw).trim().replace(/\s+/g,'').replace(',','.');
+  if(s==='')return NaN;
+  if(!/^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(s))return NaN;
+  return Number(s);
+}
+function mk(tag,cls,text,parent){
+  var n=document.createElement(tag);
+  if(cls)n.className=cls;
+  if(text!==undefined&&text!==null)n.textContent=text;
+  if(parent)parent.appendChild(n);
+  return n;
+}
+var rales=DEF.rales;
+var SL=[
+  {t:'years',r:'r-years',f:'fill-years',min:0,max:17,dec:0},
+  {t:'months',r:'r-months',f:'fill-months',min:0,max:11,dec:0},
+  {t:'day',r:'r-day',f:'fill-day',min:1,max:21,dec:0},
+  {t:'plt',r:'r-plt',f:'fill-plt',min:50,max:800,dec:0},
+  {t:'pdw',r:'r-pdw',f:'fill-pdw',min:10,max:22,dec:1},
+  {t:'prev',r:'r-prev',f:'fill-prev',min:0.1,max:99.9,dec:1}
+];
+
+function read(){
+  return{
+    years:parseNum($('years').value),
+    months:$('months').value.trim()===''?0:parseNum($('months').value),
+    day:parseNum($('day').value),
+    plt:parseNum($('plt').value),
+    pdw:parseNum($('pdw').value),
+    rales:rales,
+    prevPct:parseNum($('prev').value)
+  };
+}
+function validate(s){
+  var e=[];
+  if(isNaN(s.years)||s.years<0||s.years>17||!Number.isInteger(s.years))e.push({f:'age',m:'Возраст (лет): целое число от 0 до 17.'});
+  if(isNaN(s.months)||s.months<0||s.months>11||!Number.isInteger(s.months))e.push({f:'age',m:'Месяцев: целое число от 0 до 11.'});
+  if(!isNaN(s.years)&&!isNaN(s.months)&&s.years===0&&s.months===0)e.push({f:'age',m:'Суммарный возраст должен быть больше 0 месяцев.'});
+  if(isNaN(s.day)||s.day<=0||s.day>60)e.push({f:'day',m:'День болезни: число больше 0, не более 60.'});
+  if(isNaN(s.plt)||s.plt<=0||s.plt>2000)e.push({f:'plt',m:'Тромбоциты: число больше 0, не более 2000 ×10⁹/л.'});
+  if(isNaN(s.pdw)||s.pdw<=0||s.pdw>40)e.push({f:'pdw',m:'PDW: число больше 0, не более 40 фл.'});
+  if(isNaN(s.prevPct)||s.prevPct<0.1||s.prevPct>99.9)e.push({f:'prev',m:'Претестовая вероятность: от 0,1% до 99,9%.'});
+  return e;
+}
+function compute(s){
+  var age=s.years+s.months/12;
+  var x1=s.pdw>=M.pdwCut?1:0;
+  var x2=Math.log(age*s.day*s.plt);
+  var x3=s.rales?1:0;
+  var prev=s.prevPct/100;
+  var c=Math.log(ODDS_BASE*(1-prev)/prev);
+  var b0=M.b0-c;
+  var z=b0+M.b1*x1+M.b2*x2+M.b3*x3;
+  var p=1/(1+Math.exp(-z));
+  var pcut=1/(1+Math.exp(NEG_LOGIT_CUT+c));
+  var ppv=(M.se*prev)/(M.se*prev+(1-M.sp)*(1-prev));
+  var npv=(M.sp*(1-prev))/(M.sp*(1-prev)+(1-M.se)*prev);
+  return{age:age,x1:x1,x2:x2,x3:x3,prev:prev,prevPct:s.prevPct,c:c,b0:b0,z:z,p:p,pcut:pcut,
+    ppv:ppv,npv:npv,positive:p>=pcut,pdw:s.pdw,plt:s.plt,day:s.day,years:s.years,months:s.months};
+}
+function syncControls(){
+  SL.forEach(function(s){
+    var v=parseNum($(s.t).value),fill=$(s.f),rng=$(s.r);
+    if(isFinite(v)){var cv=clamp(v,s.min,s.max);rng.value=cv;fill.style.width=((cv-s.min)/(s.max-s.min)*100)+'%';}
+    else fill.style.width='0%';
+  });
+  $('mark-pdw').style.left=((M.pdwCut-10)/12*100)+'%';
+  $('mark-prev').style.left=((25.5-0.1)/99.8*100)+'%';
+  var y=parseNum($('years').value),m=parseNum($('months').value);
+  $('ageOut').textContent=(isFinite(y)&&isFinite(m))?num(y+m/12,2)+' лет':'—';
+  var pdw=parseNum($('pdw').value),st=$('pdwStat');
+  if(isFinite(pdw)){
+    var on=pdw>=M.pdwCut;
+    st.className='pdwstat '+(on?'on':'off');
+    st.textContent='PDW '+num(pdw,2)+' фл · '+(on?'порог пройден':'ниже порога')+' · X₁ = '+(on?1:0);
+  }else{st.className='pdwstat off';st.textContent='PDW — · X₁ = —';}
+  var pv=parseNum($('prev').value);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-prev]'),function(b){
+    b.classList.toggle('on',isFinite(pv)&&Math.abs(pv-Number(b.dataset.prev))<0.05);
+  });
+}
+function markErrors(errs){
+  ['age','day','plt','pdw','prev'].forEach(function(k){
+    var box=$('f-'+k),msg=$('e-'+k);
+    var hit=errs.filter(function(e){return e.f===k;});
+    if(box)box.classList.toggle('bad',hit.length>0);
+    if(msg)msg.textContent=hit.length?hit[0].m:'';
+  });
+  var box=$('errBox'),list=$('errList');
+  list.innerHTML='';
+  if(errs.length){
+    errs.forEach(function(e){mk('li',null,e.m,list);});
+    box.classList.add('show');
+  }else box.classList.remove('show');
+}
+
+var last=null;
+
+function buildArray(hitCount){
+  var g=$('arrGrid');g.innerHTML='';
+  for(var i=0;i<100;i++) mk('div','cell '+(i<hitCount?'hit':'miss'),null,g);
+}
+
+/* Карточка метрики. Заголовок — колонка: строка (аббр + название), затем бейдж.
+   Бейдж в потоке, поэтому перекрытие названия исключено при любой ширине. */
+function metricCard(cfg){
+  var c=mk('div','mcard '+cfg.cls+(cfg.active?' active':''));
+  var top=mk('div','top',null,c);
+  var row=mk('div','toprow',null,top);
+  mk('span','abbr',cfg.abbr,row);
+  mk('span','nm',cfg.name,row);
+  mk('span','flag '+(cfg.active?'on':'off'),cfg.flag,top);
+
+  var body=mk('div','body',null,c);
+  mk('div','big',cfg.value,body);
+
+  if(cfg.bar!==undefined){
+    var mb=mk('div','minibar',null,body);
+    var sp=mk('span',null,null,mb);
+    sp.style.width=clamp(cfg.bar*100,0,100)+'%';
+  }
+
+  var say=mk('div','say',null,body);
+  say.innerHTML=cfg.say;
+
+  if(cfg.flow){
+    var fl=mk('div','flow',null,body);
+    mk('span','fp',cfg.flow[0],fl);
+    mk('span','fa','→',fl);
+    mk('span','fp to',cfg.flow[1],fl);
+  }
+
+  mk('div','sub',cfg.sub,body);
+  return c;
+}
+
+function render(R){
+  var res=$('res');
+  res.classList.toggle('pos',R.positive);
+  res.classList.toggle('neg',!R.positive);
+  $('prevTag').textContent='Prev '+num(R.prevPct,1)+'%';
+  $('pBig').textContent=pct(R.p,1);
+
+  var pill=$('pill');
+  pill.className='pill '+(R.positive?'pos':'neg');
+  pill.textContent=R.positive?'⚠ Выше порога отсечения':'✓ Ниже порога отсечения';
+  $('verdict').textContent=R.positive
+    ? 'Модель относит пациента к микоплазменной этиологии: расчётная вероятность '+pct(R.p,1)+' при пороге '+pct(R.pcut,1)+'.'
+    : 'Модель не поддерживает микоплазменную этиологию: расчётная вероятность '+pct(R.p,1)+' при пороге '+pct(R.pcut,1)+'.';
+
+  $('barFill').style.width=clamp(R.p*100,0,100)+'%';
+  var cutX=clamp(R.pcut*100,0,100);
+  $('barCut').style.left=cutX+'%';
+  var lab=$('cutLab');
+  lab.textContent='порог '+pct(R.pcut,1);
+  lab.style.transform=cutX<14?'translateX(-6px)':(cutX>86?'translateX(-100%)':'translateX(-50%)');
+  $('cutNote').innerHTML='P_ind = <b>'+pct(R.p,2)+'</b> · P_cut = <b>'+pct(R.pcut,2)+'</b> · решение: <b>'
+    +(R.positive?'микоплазменная ВП прогнозируется':'микоплазменная ВП не прогнозируется')+'</b>';
+
+  /* ---- главная интерпретация ---- */
+  var ip=$('interp');
+  ip.className='interp '+(R.positive?'pos':'neg');
+  var ppvN=Math.round(R.ppv*100),npvN=Math.round(R.npv*100);
+  var fpN=100-ppvN,fnN=100-npvN;
+  var prevTxt=num(R.prevPct,1)+'%';
+
+  if(R.positive){
+    $('iHead').textContent='Результат положительный — что это значит';
+    $('iTag').textContent='PPV';
+    $('iBig').textContent=pct(R.ppv,1);
+    $('iName').textContent='Положительная прогностическая ценность';
+    $('iAbbr').textContent='PPV при Prev '+prevTxt;
+    $('iSay').innerHTML='Из <strong>100 детей</strong> с таким же положительным результатом и при доле микоплазменной ВП <strong>'+prevTxt+'</strong> примерно <strong>'+ppvN+'</strong> действительно имеют микоплазменную этиологию, а <strong>'+fpN+'</strong> — ложноположительные (другая этиология).';
+    $('iAction').innerHTML='<b>Практический смысл:</b> результат веский аргумент в пользу прицельного подтверждения M. pneumoniae (ПЦР / серология) и обсуждения этиотропной терапии. Ложная тревога ожидается примерно у '+fpN+' из 100 таких пациентов.';
+    buildArray(ppvN);
+    $('legA').textContent=ppvN+' — истинно микоплазменные';
+    $('legB').textContent=fpN+' — ложноположительные';
+  }else{
+    $('iHead').textContent='Результат отрицательный — что это значит';
+    $('iTag').textContent='NPV';
+    $('iBig').textContent=pct(R.npv,1);
+    $('iName').textContent='Отрицательная прогностическая ценность';
+    $('iAbbr').textContent='NPV при Prev '+prevTxt;
+    $('iSay').innerHTML='Из <strong>100 детей</strong> с таким же отрицательным результатом и при доле микоплазменной ВП <strong>'+prevTxt+'</strong> примерно <strong>'+npvN+'</strong> действительно не имеют микоплазменной этиологии, а <strong>'+fnN+'</strong> — пропущенные случаи.';
+    $('iAction').innerHTML='<b>Практический смысл:</b> микоплазменная этиология маловероятна, приоритет — вирусная или типичная бактериальная природа пневмонии. Остаточный риск пропустить M. pneumoniae — около '+fnN+' на 100 таких пациентов.';
+    buildArray(npvN);
+    $('legA').textContent=npvN+' — истинно немикоплазменные';
+    $('legB').textContent=fnN+' — пропущенные случаи';
+  }
+
+  /* ---- цепочка ---- */
+  var ch=$('chain');
+  ch.className='chain '+(R.positive?'pos':'neg');
+  $('cPre').textContent=pct(R.prev,1);
+  if(R.positive){
+    $('cLrK').textContent='LR+ · результат «+»';
+    $('cLr').textContent='× '+num(LR_P,1);
+    $('cPost').textContent=pct(R.ppv,1);
+    $('cNote').innerHTML='Положительный результат увеличивает шансы микоплазменной ВП в <b>'+num(LR_P,1)+' раза</b>: вероятность повышается <b>с '+pct(R.prev,1)+'</b> <b>до '+pct(R.ppv,1)+'</b> (рост в '+num(R.ppv/R.prev,1)+' раза).';
+  }else{
+    $('cLrK').textContent='LR− · результат «−»';
+    $('cLr').textContent='× '+num(LR_N,3);
+    $('cPost').textContent=pct(1-R.npv,2);
+    $('cNote').innerHTML='Отрицательный результат уменьшает шансы микоплазменной ВП примерно в <b>'+num(1/LR_N,0)+' раз</b>: вероятность снижается <b>с '+pct(R.prev,1)+'</b> <b>до '+pct(1-R.npv,2)+'</b>.';
+  }
+
+  /* ---- 4 метрики с расшифровкой ---- */
+  var mg=$('mGrid');mg.innerHTML='';
+
+  mg.appendChild(metricCard({
+    cls:'m-pppv',abbr:'PPV',name:'Положительная прогностическая ценность',
+    value:pct(R.ppv,1),bar:R.ppv,active:R.positive,
+    flag:R.positive?'для этого пациента':'для результата «+»',
+    say:R.positive
+      ? '<b>Ваш случай.</b> Тест положительный: вероятность того, что микоплазменная этиология действительно есть, — <b>'+pct(R.ppv,1)+'</b>. Это <b>'+ppvN+' из 100</b> положительных результатов.'
+      : 'Если бы тест оказался положительным, микоплазменная этиология подтверждалась бы в <b>'+ppvN+' из 100</b> случаев (<b>'+pct(R.ppv,1)+'</b>).',
+    sub:'Ложноположительные: '+fpN+' из 100 ('+pct(1-R.ppv,1)+'). Зависит от Prev '+prevTxt+'.'
+  }));
+
+  mg.appendChild(metricCard({
+    cls:'m-npv',abbr:'NPV',name:'Отрицательная прогностическая ценность',
+    value:pct(R.npv,1),bar:R.npv,active:!R.positive,
+    flag:!R.positive?'для этого пациента':'для результата «−»',
+    say:!R.positive
+      ? '<b>Ваш случай.</b> Тест отрицательный: вероятность того, что микоплазменной этиологии действительно нет, — <b>'+pct(R.npv,1)+'</b>. Это <b>'+npvN+' из 100</b> отрицательных результатов.'
+      : 'Если бы тест оказался отрицательным, микоплазменная этиология исключалась бы в <b>'+npvN+' из 100</b> случаев (<b>'+pct(R.npv,1)+'</b>).',
+    sub:'Пропущенные случаи: '+fnN+' из 100 ('+pct(1-R.npv,1)+'). Зависит от Prev '+prevTxt+'.'
+  }));
+
+  mg.appendChild(metricCard({
+    cls:'m-lrp',abbr:'LR+',name:'Отношение правдоподобия «+»',
+    value:num(LR_P,1),active:R.positive,
+    flag:R.positive?'для этого пациента':'для результата «+»',
+    say:'Положительный результат увеличивает шансы микоплазменной ВП в <b>'+num(LR_P,1)+' раза</b>. При текущей доле '+prevTxt+' это повышает вероятность <b>с '+pct(R.prev,1)+'</b> <b>до '+pct(R.ppv,1)+'</b>.',
+    flow:[pct(R.prev,1),pct(R.ppv,1)],
+    sub:'LR+ выше 10 — сильное подтверждение диагноза. Не зависит от Prev.'
+  }));
+
+  mg.appendChild(metricCard({
+    cls:'m-lrn',abbr:'LR−',name:'Отношение правдоподобия «−»',
+    value:num(LR_N,3),active:!R.positive,
+    flag:!R.positive?'для этого пациента':'для результата «−»',
+    say:'Отрицательный результат уменьшает шансы микоплазменной ВП в <b>'+num(1/LR_N,0)+' раз</b>. При текущей доле '+prevTxt+' это снижает вероятность <b>с '+pct(R.prev,1)+'</b> <b>до '+pct(1-R.npv,2)+'</b>.',
+    flow:[pct(R.prev,1),pct(1-R.npv,2)],
+    sub:'LR− ниже 0,1 — убедительное исключение диагноза. Не зависит от Prev.'
+  }));
+
+  /* ---- введённые данные ---- */
+  var es=$('eStrip');es.innerHTML='';
+  [
+    ['Возраст',num(R.age,2)+' лет',false],
+    ['День',num(R.day,1),false],
+    ['PLT',num(R.plt,0)+' ×10⁹/л',false],
+    ['PDW',num(R.pdw,2)+' фл · X₁='+R.x1,true],
+    ['Хрипы',(R.x3?'есть':'нет')+' · X₃='+R.x3,false],
+    ['Prev',num(R.prevPct,1)+'%',false]
+  ].forEach(function(it){
+    var d=mk('span','echip'+(it[2]?' hl':''),null,es);
+    mk('span',null,it[0]+' ',d);
+    mk('b',null,it[1],d);
+  });
+}
+
+function update(pulse){
+  syncControls();
+  var s=read(),errs=validate(s);
+  markErrors(errs);
+  if(errs.length){
+    $('pBig').textContent='—';
+    $('verdict').textContent='Расчёт приостановлен до исправления полей, отмеченных красным.';
+    return null;
+  }
+  var R=compute(s);last=R;render(R);
+  if(pulse){
+    var v=$('res');v.classList.remove('tick');void v.offsetWidth;v.classList.add('tick');
+  }
+  return R;
+}
+function writeState(s){
+  $('years').value=String(s.years);
+  $('months').value=String(s.months);
+  $('day').value=num(s.day,s.day%1?1:0);
+  $('plt').value=num(s.plt,s.plt%1?1:0);
+  $('pdw').value=num(s.pdw,1);
+  $('prev').value=num(s.prevPct,1);
+  rales=s.rales;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rales]'),function(b){
+    b.setAttribute('aria-pressed',String(Number(b.dataset.rales)===rales));
+  });
+}
+
+SL.forEach(function(s){
+  var inp=$(s.t),rng=$(s.r);
+  inp.addEventListener('input',function(){update(false);});
+  inp.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){e.preventDefault();update(true);return;}
+    if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+      var v=parseNum(inp.value);if(!isFinite(v))return;
+      e.preventDefault();
+      var step=s.dec?0.1:1;
+      inp.value=num(clamp(v+(e.key==='ArrowUp'?step:-step),s.min,s.max),s.dec);
+      update(false);
+    }
+  });
+  rng.addEventListener('input',function(){inp.value=num(Number(rng.value),s.dec);update(false);});
+});
+Array.prototype.forEach.call(document.querySelectorAll('[data-rales]'),function(b){
+  b.addEventListener('click',function(){
+    rales=Number(b.dataset.rales);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-rales]'),function(o){
+      o.setAttribute('aria-pressed',String(o===b));
+    });
+    update(true);
+  });
+});
+Array.prototype.forEach.call(document.querySelectorAll('[data-prev]'),function(b){
+  b.addEventListener('click',function(){$('prev').value=num(Number(b.dataset.prev),1);update(true);});
+});
+$('resetBtn').addEventListener('click',function(){writeState(DEF);update(true);toast('Значения сброшены');});
+
+function report(){
+  var R=last;
+  if(!R)return 'Расчёт не выполнен: проверьте введённые данные.';
+  var ppvN=Math.round(R.ppv*100),npvN=Math.round(R.npv*100);
+  return [
+    'ПРОГНОЗ МИКОПЛАЗМЕННОЙ ВНЕБОЛЬНИЧНОЙ ПНЕВМОНИИ У ДЕТЕЙ',
+    'Дата расчёта: '+new Date().toLocaleString('ru-RU'),'',
+    'ДАННЫЕ ПАЦИЕНТА',
+    '  Возраст: '+R.years+' лет '+R.months+' мес ('+num(R.age,2)+' лет)',
+    '  День болезни: '+num(R.day,1),
+    '  Тромбоциты (PLT): '+num(R.plt,0)+' ×10⁹/л',
+    '  PDW: '+num(R.pdw,2)+' фл — X₁ = '+R.x1+' (порог 15,1 фл)',
+    '  Локальные хрипы: '+(R.x3?'выслушиваются':'отсутствуют')+' — X₃ = '+R.x3,
+    '  Претестовая вероятность (Prev): '+num(R.prevPct,1)+'%','',
+    'РЕЗУЛЬТАТ',
+    '  P_ind = '+pct(R.p,2)+';  P_cut = '+pct(R.pcut,2),
+    '  Заключение: '+(R.positive?'ВЫШЕ порога — микоплазменная ВП прогнозируется':'НИЖЕ порога — микоплазменная ВП не прогнозируется'),'',
+    'ИНТЕРПРЕТАЦИЯ',
+    R.positive
+      ? '  PPV '+pct(R.ppv,1)+': из 100 положительных результатов '+ppvN+' истинно микоплазменные, '+(100-ppvN)+' ложноположительные.'
+      : '  NPV '+pct(R.npv,1)+': из 100 отрицательных результатов '+npvN+' истинно немикоплазменные, '+(100-npvN)+' пропущенные случаи.',
+    '  LR+ '+num(LR_P,2)+' — рост шансов в '+num(LR_P,1)+' раза; вероятность повышается с '+pct(R.prev,1)+' до '+pct(R.ppv,1),
+    '  LR− '+num(LR_N,3)+' — снижение шансов в '+num(1/LR_N,0)+' раз; вероятность снижается с '+pct(R.prev,1)+' до '+pct(1-R.npv,2),
+    '  Чувствительность 92,7% / Специфичность 95,0%',
+    '  AUC 0,969 (95% ДИ 0,936–1,000); оптимизм-скорректированный 0,966','',
+    'Только для исследовательского использования. Одноцентровая модель,',
+    'требуется внешняя валидация. Решение принимает лечащий врач.'
+  ].join('\n');
+}
+$('copyBtn').addEventListener('click',function(){
+  if(!update(false)){toast('Нет корректного расчёта');return;}
+  var txt=report();
+  function fb(){
+    var ta=document.createElement('textarea');
+    ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');toast('Отчёт скопирован');}catch(e){toast('Копирование недоступно');}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){toast('Отчёт скопирован');},fb);
+  }else fb();
+});
+$('printBtn').addEventListener('click',function(){window.print();});
+
+var tt=null;
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show');},2200);}
+
+writeState(DEF);
+update(false);
+
+})();
+</script>
+</body>
+</html>
